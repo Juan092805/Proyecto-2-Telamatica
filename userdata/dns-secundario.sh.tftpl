@@ -1,0 +1,24 @@
+#!/bin/bash
+sudo apt update -y
+sudo apt install -y bind9 bind9utils bind9-doc
+
+cat <<EOF | sudo tee /etc/bind/named.conf.options
+options {
+    directory "/var/cache/bind";
+    recursion no;
+    allow-query { any; };
+    dnssec-validation no;
+    listen-on { any; };
+};
+EOF
+
+cat <<EOF | sudo tee /etc/bind/named.conf.local
+zone "teleproyect.shop" {
+    type slave;
+    masters { 10.0.1.30; }; # IP privada del DNS primario
+    file "/var/cache/bind/db.teleproyect.shop";
+};
+EOF
+
+sudo systemctl enable bind9
+sudo systemctl restart bind9

@@ -1,0 +1,14 @@
+#!/bin/bash
+sudo apt update -y
+sudo apt install -y mariadb-server
+
+sudo systemctl enable mariadb
+sudo systemctl start mariadb
+
+sudo mysql -e "CREATE DATABASE cmsdb;"
+sudo mysql -e "CREATE USER 'cmsuser'@'%' IDENTIFIED BY 'Tele2025!';"
+sudo mysql -e "GRANT ALL PRIVILEGES ON cmsdb.* TO 'cmsuser'@'%';"
+sudo mysql -e "FLUSH PRIVILEGES;"
+
+sudo sed -i "s/^bind-address.*/bind-address = 0.0.0.0/" /etc/mysql/mariadb.conf.d/50-server.cnf
+sudo systemctl restart mariadb

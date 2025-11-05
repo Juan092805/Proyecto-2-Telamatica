@@ -1,0 +1,5 @@
+aws_region   = "us-east-2"
+project_name = "teleproyect"
+domain       = "teleproyect.shop"
+my_ip        = "0.0.0.0/0"
+key_name     = "juan-key"

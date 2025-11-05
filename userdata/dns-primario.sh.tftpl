@@ -1,0 +1,41 @@
+#!/bin/bash
+sudo apt update -y
+sudo apt install -y bind9 bind9utils bind9-doc
+
+cat <<EOF | sudo tee /etc/bind/named.conf.options
+options {
+    directory "/var/cache/bind";
+    recursion no;
+    allow-query { any; };
+    dnssec-validation no;
+    listen-on { any; };
+};
+EOF
+
+sudo mkdir -p /etc/bind/zones
+
+cat <<EOF | sudo tee /etc/bind/named.conf.local
+zone "teleproyect.shop" {
+    type master;
+    file "/etc/bind/zones/db.teleproyect.shop";
+};
+EOF
+
+cat <<EOF | sudo tee /etc/bind/zones/db.teleproyect.shop
+\$TTL 300
+@   IN  SOA ns1.teleproyect.shop. admin.teleproyect.shop. (
+        2025110401 ; serial
+        3600       ; refresh
+        900        ; retry
+        1209600    ; expire
+        300 )      ; minimum
+@       IN  NS      ns1.teleproyect.shop.
+@       IN  NS      ns2.teleproyect.shop.
+ns1     IN  A       $(hostname -I | awk '{print $1}')
+ns2     IN  A       10.0.2.31
+@       IN  A       $(hostname -I | awk '{print $1}')
+www     IN  CNAME   @
+EOF
+
+sudo systemctl enable bind9
+sudo systemctl restart bind9
